@@ -1,12 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="monetag" content="6782101a242589d59f6271af67c3140b">
-  <title>grandtheft911</title>
-  <meta http-equiv="refresh" content="0; url=/backroom/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f4c9c">
+<title>Groapa</title>
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Groapa">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
 </head>
-<body><a href="/backroom/">Backroom</a></body>
-</html>
+<body data-ecran="acasa">
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="etichete" aria-hidden="true"></div>
+
+<header id="bara">
+  <h1>Groapa</h1>
+  <nav>
+    <button data-dialog="aspecte">Aspecte</button>
+    <button data-dialog="istoric">Rezultate</button>
+    <button data-dialog="reguli">Reguli</button>
+    <button id="sunet" aria-pressed="true">Sunet pornit</button>
+  </nav>
+  <button id="sold" data-dialog="portofel"><span>Sold simulat</span><b id="sold-val">…</b></button>
+</header>
+
+<main id="acasa">
+  <form id="f-nume"><label for="nume">Joci ca</label><input id="nume" maxlength="14" autocomplete="off" spellcheck="false"></form>
+  <section class="indicator" aria-labelledby="t-masa">
+    <div class="cap"><h2 id="t-masa">Alege masa</h2><span>Pot</span></div>
+    <div id="mize" role="radiogroup" aria-labelledby="t-masa"></div>
+  </section>
+  <button id="intra" class="mare">Intră</button>
+  <p class="nota" id="nota-masa">10 jucători, aceeași miză. Doar locul 1 câștigă.</p>
+  <div class="doua">
+    <button id="creeaza" class="alb">Cameră cu prietenii</button>
+    <form id="f-cod"><input id="cod" maxlength="5" placeholder="Cod" aria-label="Codul camerei" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="alb">Intră</button></form>
+  </div>
+</main>
+
+<main id="camera">
+  <section class="indicator">
+    <div class="cap"><h2 id="cam-titlu"></h2><b id="cam-cod"></b></div>
+    <div class="pot-mare"><span>În pot</span><b id="cam-pot"></b></div>
+    <ol id="locuri"></ol>
+  </section>
+  <p class="nota" id="cam-nota"></p>
+  <button id="porneste" class="mare">Pornește meciul</button>
+  <button id="iesi" class="alb">Ieși și ia miza înapoi</button>
+</main>
+
+<div id="joc">
+  <div id="ceas"><b id="timp">2:00</b><span>Pot <strong id="pot"></strong></span></div>
+  <ol id="top"></ol>
+  <div id="stiri" aria-live="polite"></div>
+  <div id="mare-text" aria-live="assertive"></div>
+  <div id="progres"><div id="prog-text"></div><div id="prog-bara"><i></i></div></div>
+  <button id="abandon">Abandonează</button>
+  <div id="joystick"><i></i></div>
+</div>
+
+<div id="eliminat"><section><h2 id="el-titlu"></h2><p id="el-text"></p><button id="priveste" class="alb">Privește până la capăt</button><button id="pleaca" class="mare">Înapoi la mese</button></section></div>
+
+<div id="final"><section>
+  <h2 id="fin-titlu"></h2><p id="fin-suma"></p><p id="fin-text"></p><p id="fin-nivel" class="nota"></p>
+  <ol id="fin-lista"></ol>
+  <div class="rand"><button id="fin-acasa" class="alb">Înapoi la mese</button><button id="fin-iar" class="mare"></button></div>
+</section></div>
+
+<dialog id="portofel"><header><h2>Portofel</h2><button class="x" aria-label="Închide"></button></header>
+  <p class="suma-mare" id="port-sold"></p><p class="nota">Bani de test. Nu se face nicio plată reală.</p>
+  <h3>Depune</h3><div class="rand"><button class="alb" data-dep="1000">10 lei</button><button class="alb" data-dep="5000">50 lei</button><button class="alb" data-dep="10000">100 lei</button></div>
+  <h3>Retrage</h3><form id="f-ret" class="rand"><input id="ret" inputmode="decimal" placeholder="Suma în lei" aria-label="Suma în lei"><button class="alb">Retrage</button></form>
+  <h3>Mișcări</h3><ul id="tranz"></ul></dialog>
+
+<dialog id="aspecte"><header><h2>Aspecte</h2><button class="x" aria-label="Închide"></button></header><p class="nota">Schimbă doar buza gropii. Nu dau niciun avantaj în joc.</p><div id="skinuri"></div></dialog>
+
+<dialog id="istoric"><header><h2>Rezultatele tale</h2><button class="x" aria-label="Închide"></button></header><dl id="stat"></dl></dialog>
+
+<dialog id="reguli"><header><h2>Reguli</h2><button class="x" aria-label="Închide"></button></header>
+  <ul class="reguli"><li>Toți cei 10 pun aceeași miză. După 2 minute, locul 1 ia tot potul.</li><li>Harta și pozițiile de start sunt altele la fiecare meci.</li><li>Mișcă groapa sub lucruri mai mici decât ea ca să crești. Cine e mai mare se mișcă mai încet.</li><li>După primele 15 secunde poți înghiți jucătorii mai mici cu cel puțin 10%. Numele roșu înseamnă pericol, cel verde e pradă.</li><li>Ai două vieți. După prima înghițire revii în alt loc, cu 70% din puncte și protecție 4 secunde.</li><li>La fiecare 7 secunde cade câte o ladă aurie lângă fiecare jucător. Te apropie de lider: cu cât ești mai în urmă, cu atât valorează mai mult.</li><li>Cine e în urmă primește bonus la puncte: ultimul +160%, primul nimic.</li><li>În ultimele 25 de secunde, orașul dă puncte duble.</li><li>La mesele publice joci cu oameni de nivel apropiat de al tău.</li><li>Regulile sunt aceleași pentru toți. Aspectele nu ajută la joc.</li></ul>
+  <h3>Comenzi</h3><p>Ține apăsat WASD, săgețile sau butonul mouse-ului, iar groapa merge spre cursor. Pe telefon, ține degetul pe ecran și trage în direcția dorită. Când nu apeși nimic, groapa stă pe loc.</p></dialog>
+
+<dialog id="noua"><header><h2>Cameră cu prietenii</h2><button class="x" aria-label="Închide"></button></header>
+  <p>Masa: <b id="noua-miza"></b> de jucător.</p><label class="bifa"><input type="checkbox" id="cu-boti" checked> Completează locurile goale cu boți</label><button id="noua-ok" class="mare">Creează camera</button></dialog>
+
+<div id="mesaj" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body></html>
